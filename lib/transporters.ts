@@ -27,12 +27,30 @@ export const transporterCategories: TransporterCategory[] = [
 ]
 
 /**
- * Sample transporter records. PLACEHOLDER data — clearly identified; no invented real identities/phones/registration.
- * `categorySlug` matches `transporterCategories[].slug`. Categories with no records show an empty state.
+ * Sample transporter records. PLACEHOLDER / dummy data — clearly identified; NO invented real identities,
+ * phone numbers, vehicle registration numbers, addresses or photos. `categorySlug` matches
+ * `transporterCategories[].slug`. Replace with real records / backend API data later.
  */
+const sampleImage = '/transporters/transporter.svg'
+const samplePhone = '0000000000'
+const sampleAddress = 'Sample address — replace with real address'
+
 export const transporters: Transporter[] = [
-  { id: 'auto-rixa-sample-1', name: 'Sample Transporter 1', address: 'Sample address — replace with real address', vehicleNumber: 'SAMPLE-0001', phone: '0000000000', image: '/transporters/transporter.svg', categorySlug: 'auto-rixa' },
-  { id: 'auto-rixa-sample-2', name: 'Sample Transporter 2', address: 'Sample address — replace with real address', vehicleNumber: 'SAMPLE-0002', phone: '0000000000', image: '/transporters/transporter.svg', categorySlug: 'auto-rixa' },
+  // E Rixa
+  { id: 'e-rixa-sample-1', name: 'E Rixa Sample 1', address: sampleAddress, vehicleNumber: 'SAMPLE-E-0001', phone: samplePhone, image: sampleImage, categorySlug: 'e-rixa' },
+  { id: 'e-rixa-sample-2', name: 'E Rixa Sample 2', address: sampleAddress, vehicleNumber: 'SAMPLE-E-0002', phone: samplePhone, image: sampleImage, categorySlug: 'e-rixa' },
+  // Auto Rixa
+  { id: 'auto-rixa-sample-1', name: 'Auto Rixa Sample 1', address: sampleAddress, vehicleNumber: 'SAMPLE-A-0001', phone: samplePhone, image: sampleImage, categorySlug: 'auto-rixa' },
+  { id: 'auto-rixa-sample-2', name: 'Auto Rixa Sample 2', address: sampleAddress, vehicleNumber: 'SAMPLE-A-0002', phone: samplePhone, image: sampleImage, categorySlug: 'auto-rixa' },
+  // Tempo Rixa
+  { id: 'tempo-rixa-sample-1', name: 'Tempo Rixa Sample 1', address: sampleAddress, vehicleNumber: 'SAMPLE-T-0001', phone: samplePhone, image: sampleImage, categorySlug: 'tempo-rixa' },
+  { id: 'tempo-rixa-sample-2', name: 'Tempo Rixa Sample 2', address: sampleAddress, vehicleNumber: 'SAMPLE-T-0002', phone: samplePhone, image: sampleImage, categorySlug: 'tempo-rixa' },
+  // Cargo
+  { id: 'cargo-sample-1', name: 'Cargo Sample 1', address: sampleAddress, vehicleNumber: 'SAMPLE-C-0001', phone: samplePhone, image: sampleImage, categorySlug: 'cargo' },
+  { id: 'cargo-sample-2', name: 'Cargo Sample 2', address: sampleAddress, vehicleNumber: 'SAMPLE-C-0002', phone: samplePhone, image: sampleImage, categorySlug: 'cargo' },
+  // Truck
+  { id: 'truck-sample-1', name: 'Truck Sample 1', address: sampleAddress, vehicleNumber: 'SAMPLE-TK-0001', phone: samplePhone, image: sampleImage, categorySlug: 'truck' },
+  { id: 'truck-sample-2', name: 'Truck Sample 2', address: sampleAddress, vehicleNumber: 'SAMPLE-TK-0002', phone: samplePhone, image: sampleImage, categorySlug: 'truck' },
 ]
 
 export function getTransporterCategory(slug: string): TransporterCategory | undefined {

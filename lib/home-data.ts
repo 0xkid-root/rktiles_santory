@@ -20,6 +20,7 @@ export const navLinks: ReadonlyArray<readonly [string, string]> = [
   ['Home', '#home'],
   ['Collections', '#collections'],
   ['Products', '/products'],
+  ['Transporters', '/transporters'],
   ['Our story', '#story'],
 ]
 
@@ -29,3 +30,4 @@ export const whyItems: ReadonlyArray<readonly [string, string, string]> = [
   ['03', 'Designs for every space', 'Discover options for living spaces, bathrooms, kitchens and more.'],
   ['04', 'Reliable availability', 'A catalogue backed by a focus on stock visibility and customer support.'],
 ]
+
