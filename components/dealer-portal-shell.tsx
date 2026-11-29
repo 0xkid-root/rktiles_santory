@@ -29,7 +29,7 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
     { href: '/dealer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/dealer/profile', label: 'Profile', icon: UserRound },
     { href: '/dealer/my-cart', label: 'My Cart', icon: ShoppingCart, count: totalQuantity },
-    { href: '/dealer/catalogue', label: 'Catalogue', icon: BookOpen },
+    { href: '/products', label: 'Catalogue', icon: BookOpen },
   ]
 
   useEffect(() => {
@@ -92,3 +92,4 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
     </div>
   </main>
 }
+

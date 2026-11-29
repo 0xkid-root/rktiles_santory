@@ -8,7 +8,8 @@ export type DealerQuickAction = { href: string; label: string; description: stri
  * No fake sales/revenue/order data.
  */
 export const dealerQuickActions: DealerQuickAction[] = [
-  { href: '/dealer/catalogue', label: 'Explore Catalogue', description: 'Browse RK Tiles surfaces and add to your selection.', icon: BookOpen },
+  { href: '/products', label: 'Explore Catalogue', description: 'Browse RK Tiles surfaces and add to your selection.', icon: BookOpen },
   { href: '/dealer/my-cart', label: 'View Cart', description: 'Review products in your My Cart selection.', icon: ShoppingCart },
   { href: '/dealer/profile', label: 'Manage Profile', description: 'Review your dealer account details.', icon: UserRound },
 ]
+

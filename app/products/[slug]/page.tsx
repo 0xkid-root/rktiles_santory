@@ -41,7 +41,7 @@ function ProductDetailView({ product, relatedProducts }: { product: ApiProduct; 
           <div><span>COLOUR</span><strong>{product.color ?? ''}</strong></div>
           <div><span>AVAILABILITY</span><strong><i className="availability-dot"/> {stockLabel(product.stockQuantity)}</strong></div>
         </div>
-        <AddToCartButton productName={product.name}/>
+        <AddToCartButton productName={product.name} productId={product._id ?? ''} quantity={1}/>
         <p className="detail-disclaimer">Availability is sample catalogue information and should be confirmed with RK Tiles &amp; Sanitary.</p>
         <Link className="detail-collection-link" href={categoryHref}>Back to category <ArrowUpRight size={15}/></Link>
         <Link className="detail-collection-link" href="/#collections">Explore collections <ArrowUpRight size={15}/></Link>

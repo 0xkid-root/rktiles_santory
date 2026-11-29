@@ -1,11 +1,14 @@
-import type { Metadata } from 'next'
-import { DealerCatalogue } from '@/components/dealer-catalogue'
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: 'Browse Catalogue | RK Tiles & Sanitary',
-  description: 'Browse the RK Tiles central product catalogue and add surfaces to My Cart.',
-}
+export const metadata = {
+  title: "Browse Catalogue | RK Tiles & Sanitary",
+  description: "Browse RK Tiles surfaces in the existing public catalogue.",
+};
 
+/**
+ * No separate dummy Dealer catalogue. Dealers browse the EXISTING public product catalogue
+ * (categories + products + product details + backend cart). `/dealer/catalogue` redirects to `/products`.
+ */
 export default function DealerCataloguePage() {
-  return <DealerCatalogue />
+  redirect("/products");
 }
