@@ -79,3 +79,51 @@ export function staticCategoryCards(): HomeCategoryCard[] {
     href: `/categories/${item.slug}`,
   }))
 }
+
+/** Match a route slug / static tag to a backend `ApiCategory`. */
+export function findBackendCategory(
+  backendCategories: Array<{ _id?: string; name: string; slug: string; image?: string }>,
+  routeSlug: string,
+  staticTag?: string,
+): { _id?: string; name: string; slug: string; image?: string } | undefined {
+  const slug = normalize(routeSlug ?? '')
+  const tag = normalize(staticTag ?? '')
+  const match = findStaticCategory({ slug: routeSlug, name: staticTag ?? routeSlug })
+  const matchSlug = match ? normalize(match.slug) : ''
+  const matchName = match ? normalize(match.name) : ''
+  const matchTag = match ? normalize(match.tag) : ''
+  const queryTokens = [...categoryTokens(slug), ...categoryTokens(tag), ...categoryTokens(matchName), ...categoryTokens(matchTag)]
+  const exact = backendCategories.find((category) => {
+    const cSlug = normalize(category.slug ?? '')
+    const cName = normalize(category.name ?? '')
+    return (
+      cSlug === slug ||
+      cSlug === matchSlug ||
+      cName === slug ||
+      cName === matchName ||
+      cName === tag ||
+      cName === matchTag ||
+      cSlug === tag ||
+      findStaticCategory(category)?.slug === matchSlug ||
+      findStaticCategory(category)?.slug === slug
+    )
+  })
+
+  if (exact) return exact
+  // Loose token-overlap fallback (e.g. 'wooden-surfaces' -> 'wooden-tiles').
+  return backendCategories.find((category) => {
+    const candidateTokens = [...categoryTokens(category.slug ?? ''), ...categoryTokens(category.name ?? '')]
+    return queryTokens.some((token) => candidateTokens.includes(token))
+  })
+}
+
+
+/** Loose token match (ignore generic words like "tiles"/"collection"/"surfaces"). */
+export function categoryTokens(value: string): string[] {
+  const noise = new Set(['tile', 'tiles', 'collection', 'surface', 'surfaces', 'category', 'series', 'designer'])
+  return normalize(value).split(/[\s\-_/]+/).filter((token) => token.length > 1 && !noise.has(token))
+}
+
+
+
+

@@ -28,6 +28,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <Link className="brand" href="/"><span className="brand-monogram">RK</span><span className="brand-name">TILES &amp; SANITARY</span></Link>
       <Link className="detail-back" href="/#collections"><ArrowLeft size={15}/> All collections</Link>
     </header>
-    <ProductCatalog key={category.slug} initialCategory={category.tag}/>
+    <ProductCatalog key={category.slug} initialCategory={category.tag} routeSlug={category.slug}/>
   </main>
 }
+

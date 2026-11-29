@@ -1,38 +1,81 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { useParams } from 'next/navigation'
+import { ArrowLeft, ArrowUpRight, X } from 'lucide-react'
 import { AddToCartButton } from '@/components/add-to-cart-button'
-import { products } from '@/lib/products'
+import { useProductBySlug } from '@/hooks/useProductBySlug'
+import { useAllProducts } from '@/hooks/useAllProducts'
+import { firstProductImage, PRODUCT_IMAGE_FALLBACK } from '@/lib/product-mapping'
+import { findStaticCategory } from '@/lib/category-mapping'
+import type { ApiProduct } from '@/types/product.types'
+import type { TileProduct } from '@/lib/products'
 
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }))
+function stockLabel(stockQuantity: number | undefined): string {
+  if (typeof stockQuantity !== 'number' || !Number.isFinite(stockQuantity)) return ''
+  if (stockQuantity <= 0) return 'Out of stock'
+  return `${stockQuantity} in stock`
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const product = products.find((item) => item.slug === slug)
-
-  return product
-    ? { title: `${product.name} | RK Tiles & Sanitary`, description: `${product.name}, a ${product.finish.toLowerCase()} ${product.category.toLowerCase()} surface from RK Tiles & Sanitary.` }
-    : { title: 'Surface details | RK Tiles & Sanitary' }
-}
-
-export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const product = products.find((item) => item.slug === slug)
-
-  if (!product) notFound()
-
-  const relatedProducts = products.filter((item) => item.slug !== product.slug).slice(0, 3)
+function ProductDetailView({ product, relatedProducts }: { product: ApiProduct; relatedProducts: TileProduct[] }) {
+  const image = firstProductImage(product, product.category?.image)
+  const categoryName = product.category?.name ?? ''
+  const sku = product.SKU ?? ''
+  // Safe back-to-category: existing static `/categories/<slug>` when matched, else `/products`; never break routes.
+  const staticCategory = findStaticCategory({ slug: product.category?.slug ?? '', name: product.category?.name ?? '' })
+  const categoryHref = staticCategory ? `/categories/${staticCategory.slug}` : '/products'
 
   return <main className="detail-page">
     <header className="detail-header"><Link className="brand" href="/"><span className="brand-monogram">RK</span><span className="brand-name">TILES &amp; SANITARY</span></Link><Link className="detail-back" href="/#products"><ArrowLeft size={15}/> All surfaces</Link></header>
     <section className="detail-main">
-      <div className="detail-visual"><Image src={product.image} alt={`${product.name} tile surface`} fill priority sizes="(max-width: 700px) 100vw, 55vw"/><span className="detail-photo-label">SURFACE STUDY — {product.code}</span></div>
-      <div className="detail-info"><p className="eyebrow">{product.category} / {product.code}</p><h1>{product.name}</h1><p className="detail-description">{product.description}</p><div className="detail-specs"><div><span>FORMAT</span><strong>{product.size}</strong></div><div><span>FINISH</span><strong>{product.finish}</strong></div><div><span>COLOUR</span><strong>{product.color}</strong></div><div><span>AVAILABILITY</span><strong><i className="availability-dot"/> {product.stock}</strong></div></div><AddToCartButton productName={product.name}/><p className="detail-disclaimer">Availability is sample catalogue information and should be confirmed with RK Tiles &amp; Sanitary.</p><Link className="detail-collection-link" href="/#collections">Explore collections <ArrowUpRight size={15}/></Link></div>
+      <div className="detail-visual"><Image src={image} alt={`${product.name} tile surface`} fill priority sizes="(max-width: 700px) 100vw, 55vw" onError={(event) => { event.currentTarget.src = PRODUCT_IMAGE_FALLBACK }}/><span className="detail-photo-label">SURFACE STUDY — {sku}</span></div>
+      <div className="detail-info">
+        <p className="eyebrow">{categoryName}{categoryName && sku ? ' / ' : ''}{sku}</p>
+        <h1>{product.name}</h1>
+        <p className="detail-description">{product.description ?? ''}</p>
+        <div className="detail-specs">
+          <div><span>FORMAT</span><strong>{product.size ?? ''}</strong></div>
+          <div><span>FINISH</span><strong>{product.finish ?? ''}</strong></div>
+          <div><span>SURFACE</span><strong>{product.surface ?? ''}</strong></div>
+          <div><span>COLOUR</span><strong>{product.color ?? ''}</strong></div>
+          <div><span>AVAILABILITY</span><strong><i className="availability-dot"/> {stockLabel(product.stockQuantity)}</strong></div>
+        </div>
+        <AddToCartButton productName={product.name}/>
+        <p className="detail-disclaimer">Availability is sample catalogue information and should be confirmed with RK Tiles &amp; Sanitary.</p>
+        <Link className="detail-collection-link" href={categoryHref}>Back to category <ArrowUpRight size={15}/></Link>
+        <Link className="detail-collection-link" href="/#collections">Explore collections <ArrowUpRight size={15}/></Link>
+      </div>
     </section>
-    <section className="detail-related"><div className="section-title"><p className="eyebrow">CONTINUE EXPLORING</p><h2>More surfaces to consider.</h2></div><div className="detail-related-grid">{relatedProducts.map((item) => <Link className="detail-related-card" key={item.slug} href={`/products/${item.slug}`}><span className="detail-related-image"><Image src={item.image} alt={`${item.name} surface`} fill sizes="(max-width: 700px) 75vw, 30vw"/></span><span className="detail-related-name">{item.name}<ArrowUpRight size={15}/></span><span className="detail-related-spec">{item.size} · {item.finish}</span></Link>)}</div></section>
+    {relatedProducts.length > 0 && <section className="detail-related"><div className="section-title"><p className="eyebrow">CONTINUE EXPLORING</p><h2>More surfaces to consider.</h2></div><div className="detail-related-grid">
+      {relatedProducts.map((item) => <Link className="detail-related-card" key={item.slug} href={`/products/${item.slug}`}>
+        <span className="detail-related-image"><Image src={item.image?.trim() || PRODUCT_IMAGE_FALLBACK} alt={`${item.name} surface`} fill sizes="(max-width: 700px) 75vw, 30vw" onError={(event) => { event.currentTarget.src = PRODUCT_IMAGE_FALLBACK }}/></span>
+        <span className="detail-related-name">{item.name}<ArrowUpRight size={15}/></span>
+        <span className="detail-related-spec">{item.size ?? ''} · {item.finish ?? ''}</span>
+      </Link>)}
+    </div></section>}
     <footer className="detail-footer"><Link href="/">RK TILES &amp; SANITARY</Link><span>RK TILES &amp; SANITARY</span><Link href="/dealer">Trade enquiries <ArrowUpRight size={13}/></Link></footer>
   </main>
+}
+
+export default function ProductDetailPage() {
+  const params = useParams<{ slug: string }>()
+  const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug
+
+  const { product, status, error, notFound, retry } = useProductBySlug(slug ?? null)
+  const { products: allProducts } = useAllProducts()
+
+  if (status === 'loading') {
+    return <main className="detail-page"><div className="product-empty" role="status" aria-live="polite"><p>Loading product…</p></div></main>
+  }
+
+  if (status === 'error' || !product) {
+    return <main className="detail-page">
+      <header className="detail-header"><Link className="brand" href="/"><span className="brand-monogram">RK</span><span className="brand-name">TILES &amp; SANITARY</span></Link><Link className="detail-back" href="/products"><ArrowLeft size={15}/> All surfaces</Link></header>
+      <div className="product-empty" role="alert"><p>{notFound ? 'Product not found.' : `Couldn’t load product. ${error ?? ''}`}</p><button type="button" className="text-link" onClick={retry}>Retry <X size={14}/></button><Link className="text-link" href="/products">Browse all surfaces <ArrowUpRight size={14}/></Link></div>
+    </main>
+  }
+
+  const relatedProducts = allProducts.filter((item) => item.slug !== product.slug).slice(0, 3)
+  return <ProductDetailView product={product} relatedProducts={relatedProducts} />
 }

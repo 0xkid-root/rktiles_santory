@@ -68,3 +68,10 @@
 .category-status-error{grid-column:1/-1;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);background:#f8f7f4;color:var(--muted);font-size:11px;line-height:1.7}
 .category-retry{margin-left:8px;padding:5px 12px;border:1px solid var(--line);background:transparent;color:var(--foreground);font-size:10px;letter-spacing:.04em;cursor:pointer}
 .category-retry:hover{border-color:#8c8477}
+
+/* Dealer-aware navbar */
+.nav-profile{display:inline-flex;align-items:center;justify-content:center;padding:6px;cursor:pointer;transition:opacity .2s;border-radius:50%}
+.nav-profile:hover{opacity:.75}
+.nav-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#d9d0c1;color:#2c2b27;font:14px var(--serif);line-height:1}
+.nav-cta-placeholder{visibility:hidden;min-width:120px;min-height:18px;pointer-events:none}
+@media(max-width:600px){.nav-avatar{width:30px;height:30px;flex-basis:30px;font-size:13px}.nav-cta-placeholder{min-width:0;min-height:0}}
