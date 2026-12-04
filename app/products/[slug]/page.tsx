@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, X } from 'lucide-react'
 import { AddToCartButton } from '@/components/add-to-cart-button'
+import { ShareProductButton } from '@/components/share-product-button'
 import { useProductBySlug } from '@/hooks/useProductBySlug'
 import { useAllProducts } from '@/hooks/useAllProducts'
 import { firstProductImage, PRODUCT_IMAGE_FALLBACK } from '@/lib/product-mapping'
@@ -18,6 +19,29 @@ function stockLabel(stockQuantity: number | undefined): string {
   return `${stockQuantity} in stock`
 }
 
+/** Escape a string for safe literal use inside a RegExp. */
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Product description WITHOUT duplicated product code.
+ * Root cause: backend `description` for some products contains `SKU` repeated (e.g. `RK-MAR-002RK-MAR-002...`)
+ * and `product.description` was rendered verbatim. We render the product code once, separately (`.eyebrow`),
+ * and strip ONLY occurrences of `product.SKU` from the description — never a hardcoded code, never CSS hiding,
+ * never removing any other valid description text.
+ */
+function getProductDescription(product: Pick<ApiProduct, 'description' | 'SKU'>): string {
+  const raw = product.description?.trim() ?? ''
+  if (!raw) return ''
+  const sku = product.SKU?.trim() ?? ''
+  if (!sku) return raw
+  return raw
+    .replace(new RegExp(escapeRegExp(sku), 'gi'), ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function ProductDetailView({ product, relatedProducts }: { product: ApiProduct; relatedProducts: TileProduct[] }) {
   const image = firstProductImage(product, product.category?.image)
   const categoryName = product.category?.name ?? ''
@@ -29,11 +53,11 @@ function ProductDetailView({ product, relatedProducts }: { product: ApiProduct; 
   return <main className="detail-page">
     <header className="detail-header"><Link className="brand" href="/"><span className="brand-monogram">RK</span><span className="brand-name">TILES &amp; SANITARY</span></Link><Link className="detail-back" href="/#products"><ArrowLeft size={15}/> All surfaces</Link></header>
     <section className="detail-main">
-      <div className="detail-visual"><Image src={image} alt={`${product.name} tile surface`} fill priority sizes="(max-width: 700px) 100vw, 55vw" onError={(event) => { event.currentTarget.src = PRODUCT_IMAGE_FALLBACK }}/><span className="detail-photo-label">SURFACE STUDY — {sku}</span></div>
+      <div className="detail-visual"><Image src={image} alt={`${product.name} tile surface`} fill priority sizes="(max-width: 700px) 100vw, 55vw" onError={(event) => { event.currentTarget.src = PRODUCT_IMAGE_FALLBACK }}/><span className="detail-photo-label">SURFACE STUDY</span></div>
       <div className="detail-info">
         <p className="eyebrow">{categoryName}{categoryName && sku ? ' / ' : ''}{sku}</p>
         <h1>{product.name}</h1>
-        <p className="detail-description">{product.description ?? ''}</p>
+        <p className="detail-description">{getProductDescription(product)}</p>
         <div className="detail-specs">
           <div><span>FORMAT</span><strong>{product.size ?? ''}</strong></div>
           <div><span>FINISH</span><strong>{product.finish ?? ''}</strong></div>
@@ -41,7 +65,10 @@ function ProductDetailView({ product, relatedProducts }: { product: ApiProduct; 
           <div><span>COLOUR</span><strong>{product.color ?? ''}</strong></div>
           <div><span>AVAILABILITY</span><strong><i className="availability-dot"/> {stockLabel(product.stockQuantity)}</strong></div>
         </div>
-        <AddToCartButton productName={product.name} productId={product._id ?? ''} quantity={1}/>
+        <div className="detail-actions">
+          <AddToCartButton productName={product.name} productId={product._id ?? ''} quantity={1}/>
+          <ShareProductButton product={product}/>
+        </div>
         <p className="detail-disclaimer">Availability is sample catalogue information and should be confirmed with RK Tiles &amp; Sanitary.</p>
         <Link className="detail-collection-link" href={categoryHref}>Back to category <ArrowUpRight size={15}/></Link>
         <Link className="detail-collection-link" href="/#collections">Explore collections <ArrowUpRight size={15}/></Link>

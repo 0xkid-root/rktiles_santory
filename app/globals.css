@@ -106,3 +106,27 @@
 @media(max-width:900px){.transporter-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.transporter-card{grid-template-columns:1fr}.transporter-card-image{aspect-ratio:16/9}}
 @media(max-width:600px){.transporter-category-grid{grid-template-columns:1fr}.transporters-section{padding-top:34px;padding-bottom:70px}}
+
+
+/* Share Product (additive; preserves existing design; does not alter Add to Cart) */
+.detail-share{position:relative;display:inline-flex;align-items:center;margin-top:12px;max-width:100%}
+.detail-share-button{min-height:46px;gap:9px;padding:13px 16px;font-size:10px;letter-spacing:.04em}
+.detail-share-button svg{flex:0 0 auto}
+.detail-share-menu{position:absolute;z-index:30;top:calc(100% + 8px);left:0;min-width:240px;max-width:min(320px,calc(100vw - 44px));padding:12px;background:var(--background,#f8f7f4);color:var(--foreground,#272723);border:1px solid var(--line,#dedbd4);box-shadow:0 14px 34px #2525211f}
+.detail-share-menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.detail-share-menu-head .eyebrow{margin:0}
+.detail-share-close{padding:4px;border:0;background:transparent;cursor:pointer;color:var(--muted,#77746d)}
+.detail-share-close:hover{color:var(--foreground,#272723)}
+.detail-share-item{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:9px 10px;margin:0;border:0;border-top:1px solid var(--line,#dedbd4);background:transparent;color:inherit;font:inherit;font-size:11px;text-align:left;cursor:pointer;text-decoration:none}
+.detail-share-item:hover{background:#f0eee9}
+.detail-share-item svg{flex:0 0 auto;color:var(--muted,#77746d)}
+.detail-share-item:focus-visible{outline:2px solid #a47c4e;outline-offset:2px}
+.detail-share-url{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line,#dedbd4);font-size:9px;color:var(--muted,#77746d);overflow-wrap:anywhere;word-break:break-all}
+.detail-share-status{margin:6px 0 0;min-height:12px;font-size:9px;color:var(--muted,#77746d);line-height:1.4}
+.detail-share-status.is-error{color:#8e4d3d}
+@media(max-width:600px){.detail-share{margin-top:10px}.detail-share-menu{left:auto;right:0;min-width:min(280px,calc(100vw - 44px))}.detail-share-button{width:100%;justify-content:center}}
+
+/* Share + Add to Cart action row: separate controls, horizontal gap, responsive wrap (additive) */
+.detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.detail-actions>.detail-share{margin-top:0;margin-left:0}
+@media(max-width:600px){.detail-actions{gap:10px;margin-top:14px}.detail-actions>.detail-share{margin-top:0;width:100%}}
