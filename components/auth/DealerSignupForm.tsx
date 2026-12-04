@@ -81,7 +81,6 @@ export function DealerSignupForm() {
     setIsSubmitting(true)
     try {
       const outcome = await signup(buildSignupPayload(values))
-      console.log(outcome, "hsjdjhdj")
       setPending(outcome.message || PENDING_MESSAGE)
     } catch (err) {
       const apiError = normalizeApiError(err)

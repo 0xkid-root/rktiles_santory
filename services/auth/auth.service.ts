@@ -58,16 +58,14 @@ export async function safeLogout(): Promise<void> {
   }
 }
 
-/** Signup API + signup-session cleanup. Never grants portal access. */
+/** Signup API. Never grants portal access; backend issues no token or cookie on signup. */
 export async function registerDealer(payload: DealerSignupPayload): Promise<DealerSignupOutcome> {
   const response = await dealerSignup(payload)
-  const dealer = response?.data?.dealer ?? null
-  // Backend sets a cookie on signup, but pending dealers must NOT have an active session.
-  await safeLogout()
+  const approvalStatus = response?.data?.approvalStatus ?? 'pending'
   return {
     pendingApproval: true,
+    approvalStatus,
     message: response?.message || PENDING_MESSAGE,
-    dealer,
   }
 }
 

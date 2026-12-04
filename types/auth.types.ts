@@ -1,4 +1,4 @@
-import type { Dealer } from './dealer.types'
+import type { Dealer, DealerApprovalStatus } from './dealer.types'
 
 /** Standard backend envelope: { success, message, data }. */
 export type ApiResponse<T> = { success: boolean; message: string; data: T }
@@ -28,7 +28,7 @@ export type DealerSignupPayload = {
 
 export type DealerLoginPayload = { email: string; password: string }
 
-export type DealerSignupData = { dealer: Dealer; token?: string }
+export type DealerSignupData = { approvalStatus: DealerApprovalStatus }
 export type DealerLoginData = { dealer: Dealer; token?: string }
 export type CurrentUserData = { user: Dealer }
 
@@ -54,11 +54,11 @@ export type DealerAuthContextValue = DealerAuthState & {
   clearError: () => void
 }
 
-/** Signup never grants portal access; always pending + cookie cleanup attempted. */
+/** Signup never grants portal access; backend sets approvalStatus to pending and issues no session/cookie. */
 export type DealerSignupOutcome = {
   pendingApproval: true
+  approvalStatus: DealerApprovalStatus
   message: string
-  dealer: Dealer | null
 }
 
 /** Why a successfully authenticated backend session is denied portal access. */
