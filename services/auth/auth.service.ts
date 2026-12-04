@@ -92,7 +92,7 @@ export async function loginDealer(credentials: DealerLoginPayload): Promise<Deal
   return dealer as Dealer
 }
 
-/** Session restoration. Returns an eligible approved dealer, or null. Ineligible sessions are cleared. */
+/** Session restoration. Returns an eligible approved dealer, or null. Ineligible dealer sessions are cleared; non-dealer roles only clear frontend dealer state. */
 export async function restoreSession(): Promise<Dealer | null> {
   let response
   try {
@@ -106,8 +106,10 @@ export async function restoreSession(): Promise<Dealer | null> {
   const eligibility = getDealerEligibility(user)
 
   if (!eligibility.eligible) {
-    // Pending/rejected/wrong-role/ineligible: deny + attempt logout; safeLogout never throws.
-    await safeLogout()
+    // Do not destroy another role's backend cookie (e.g. admin) during passive restoration.
+    if (eligibility.reason !== 'wrong_role') {
+      await safeLogout()
+    }
     return null
   }
 

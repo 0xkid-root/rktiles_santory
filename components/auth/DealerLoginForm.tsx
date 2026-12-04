@@ -1,20 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useId, useState, type FormEvent } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useId, useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { emptyDealerLoginValues, validateDealerLogin, type DealerLoginErrors } from '@/features/dealer/login/login.validation'
 import { DealerAccessDeniedError } from '@/types/auth.types'
+import { getSafeDealerRedirect } from '@/utils/auth.utils'
 import { getApiErrorMessage } from '@/utils/error.utils'
 import { useDealerAuth } from '@/hooks/useDealerAuth'
 import { DASHBOARD_PATH } from '@/context/DealerAuthContext'
 import type { DealerLoginValues } from '@/types/dealer.types'
 
-/** Dealer login form connected to real `/auth/dealer/login`. No token handling; HTTP-only cookie. */
-export function DealerLoginForm() {
+function DealerLoginFormInner() {
   const formId = useId()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { login } = useDealerAuth()
   const [values, setValues] = useState<DealerLoginValues>(emptyDealerLoginValues)
   const [errors, setErrors] = useState<DealerLoginErrors>({})
@@ -44,7 +45,8 @@ export function DealerLoginForm() {
     setIsSubmitting(true)
     try {
       await login({ email: values.email.trim(), password: values.password })
-      router.replace(DASHBOARD_PATH)
+      const redirectTarget = getSafeDealerRedirect(searchParams.get('next'), DASHBOARD_PATH)
+      router.replace(redirectTarget)
     } catch (err) {
       setFormError(err instanceof DealerAccessDeniedError ? err.message : getApiErrorMessage(err))
     } finally {
@@ -123,5 +125,14 @@ export function DealerLoginForm() {
         <Link href="/dealer/signup">Create a dealer account</Link>
       </p>
     </form>
+  )
+}
+
+/** Dealer login form connected to real `/auth/dealer/login`. No token handling; HTTP-only cookie. */
+export function DealerLoginForm() {
+  return (
+    <Suspense fallback={null}>
+      <DealerLoginFormInner />
+    </Suspense>
   )
 }

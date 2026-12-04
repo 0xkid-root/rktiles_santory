@@ -3,15 +3,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { categories } from '@/lib/categories'
 import { useDealerAuth } from '@/hooks/useDealerAuth'
-import { isApprovedDealer } from '@/utils/auth.utils'
+import { clearDealerPortalStorage, DEALER_PORTAL_STORAGE_KEY, isApprovedDealer } from '@/utils/auth.utils'
 import { getApiErrorMessage } from '@/utils/error.utils'
 import { firstProductImage } from '@/lib/product-mapping'
 import { PRODUCT_IMAGE_FALLBACK } from '@/lib/product-mapping'
 import * as cartApi from '@/services/api/cart.api'
 import type { Dealer } from '@/types/dealer.types'
 import type { Cart, CartProduct } from '@/types/cart.types'
-
-const STORAGE_KEY = 'rk-dealer-portal-v1'
 
 export type CartLine = { productSlug: string; quantity: number }
 export type DealerProfile = {
@@ -113,8 +111,9 @@ type DealerPortalValue = {
 const DealerPortalContext = createContext<DealerPortalValue | null>(null)
 
 function readStoredProfile(): Partial<DealerProfile> {
+  if (typeof window === 'undefined') return {}
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY)
+    const raw = window.sessionStorage.getItem(DEALER_PORTAL_STORAGE_KEY)
     if (!raw) return {}
     const stored = JSON.parse(raw) as { profile?: Partial<DealerProfile> }
     const storedProfile: Partial<DealerProfile> = stored.profile && typeof stored.profile === 'object' ? stored.profile : {}
@@ -244,20 +243,29 @@ export function DealerPortalProvider({ children }: { children: ReactNode }) {
 
   // Sync profile from real authenticated dealer (no hardcoded identity). Profile API out of scope.
   useEffect(() => {
-    if (!dealer) return
+    if (!dealer) {
+      setState(initialState)
+      return
+    }
     const mapped = mapDealerToProfile(dealer)
     setState((current) => ({ ...current, profile: { ...current.profile, ...mapped } }))
   }, [dealer])
 
-  // Persist profile edits only (NOT cart; cart is backend-owned). No tokens.
+  // Persist profile edits only while authenticated (NOT cart; cart is backend-owned). No tokens.
   useEffect(() => {
     if (!hydrated) return
+    if (!dealer || !isAuthenticated) {
+      clearDealerPortalStorage()
+      return
+    }
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ profile: state.profile }))
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.setItem(DEALER_PORTAL_STORAGE_KEY, JSON.stringify({ profile: state.profile }))
+      }
     } catch {
       // ignore storage failures
     }
-  }, [hydrated, state.profile])
+  }, [hydrated, dealer, isAuthenticated, state.profile])
 
   // Fetch backend cart once when an approved dealer is available + whenever `refreshCart` identity changes.
   useEffect(() => {

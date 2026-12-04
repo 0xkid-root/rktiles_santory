@@ -3,7 +3,7 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { setUnauthorizedHandler } from '@/lib/axios'
 import * as authService from '@/services/auth/auth.service'
-import { isApprovedDealer } from '@/utils/auth.utils'
+import { clearDealerPortalStorage, isApprovedDealer } from '@/utils/auth.utils'
 import { getApiErrorMessage } from '@/utils/error.utils'
 import { DealerAccessDeniedError } from '@/types/auth.types'
 import type { Dealer } from '@/types/dealer.types'
@@ -106,6 +106,7 @@ export function DealerAuthProvider({ children }: { children: ReactNode }) {
       // clear local state regardless
     } finally {
       versionRef.current += 1
+      clearDealerPortalStorage()
       clearAuth()
       setIsInitialized(true)
       setIsLoading(false)
