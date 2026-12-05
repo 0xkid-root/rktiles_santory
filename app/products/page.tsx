@@ -13,6 +13,7 @@ export default function ProductsPage() {
       <Link className="brand" href="/"><span className="brand-monogram">RK</span><span className="brand-name">TILES &amp; SANITARY</span></Link>
       <Link className="detail-back" href="/"><ArrowLeft size={15}/> Back to home</Link>
     </header>
-    <ProductCatalog/>
+    <ProductCatalog productsMode="all"/>
   </main>
 }
+

@@ -72,8 +72,9 @@ export function DealerProfilePage() {
       <div className="portal-activity-metrics"><div><strong>{uniqueProducts}</strong><span>unique products</span></div><div><strong>{totalQuantity}</strong><span>total quantity selected</span></div><div><strong>{categoryCount}</strong><span>categories</span></div></div>
       <div className="portal-activity-grid">
         <div><h3>Category-wise products</h3>{categorySummary.length ? <ul className="portal-category-list">{categorySummary.map((category) => <li key={category.tag}><span>{category.name}</span><strong>{category.productCount} {category.productCount === 1 ? 'product' : 'products'} · {category.totalQuantity} qty</strong></li>)}</ul> : <p className="portal-muted-copy">No product categories selected yet.</p>}</div>
-        <div><h3>Products in My Cart</h3>{cartProducts.length ? <ul className="portal-profile-cart-list">{cartProducts.map(({ product, quantity }) => <li key={product.slug}><span className="portal-thumb"><Image src={product.image} alt="" fill sizes="48px"/></span><span><strong>{product.name}</strong><small>{product.code} · {product.category}</small></span><b>× {quantity}</b></li>)}</ul> : <div className="portal-cart-empty-inline"><ShoppingCart size={18}/><span>My Cart is empty.</span><Link href="/dealer/catalogue">Browse catalogue <ArrowRight size={13}/></Link></div>}</div>
+        <div><h3>Products in My Cart</h3>{cartProducts.length ? <ul className="portal-profile-cart-list">{cartProducts.map(({ product, quantity }) => <li key={product.slug}><span className="portal-thumb"><Image src={product.image} alt="" fill sizes="48px"/></span><span><strong>{product.name}</strong><small>{product.code} · {product.category}</small></span><b>× {quantity}</b></li>)}</ul> : <div className="portal-cart-empty-inline"><ShoppingCart size={18}/><span>My Cart is empty.</span><Link href="/products">Browse catalogue <ArrowRight size={13}/></Link></div>}</div>
       </div>
     </section>
   </div>
 }
+
