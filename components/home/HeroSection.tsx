@@ -36,7 +36,7 @@ export function HeroSection() {
         <p className="hero-description">Thoughtfully curated surfaces that bring character, elegance and lasting beauty to every space.</p>
         <div className="hero-buttons">
           <a className="button button-light" href="#collections">Explore collections <ArrowRight size={16} /></a>
-          <a className="button button-quiet" href="#story">Discover RK Tiles <ArrowUpRight size={15} /></a>
+          <a className="button button-quiet" href="/dealer/login">Dealer Login <ArrowUpRight size={15} /></a>
         </div>
       </div>
       <a className="scroll-cue" href="#intro"><span>SCROLL TO DISCOVER</span><ArrowDown size={15} /></a>
