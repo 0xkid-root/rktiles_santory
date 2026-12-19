@@ -19,6 +19,8 @@ export class ApiRequestError extends Error {
   readonly status: number | null
   readonly fieldErrors: ApiFieldError[]
   readonly userMessage: string
+  /** Optional backend `data` payload (e.g. structured insufficient-stock details). */
+  readonly data: unknown
 
   constructor(args: {
     message: string
@@ -26,6 +28,7 @@ export class ApiRequestError extends Error {
     kind: ApiErrorKind
     status?: number | null
     fieldErrors?: ApiFieldError[]
+    data?: unknown
   }) {
     super(args.message)
     this.name = 'ApiRequestError'
@@ -33,10 +36,11 @@ export class ApiRequestError extends Error {
     this.status = args.status ?? null
     this.fieldErrors = args.fieldErrors ?? []
     this.userMessage = args.userMessage
+    this.data = args.data
   }
 }
 
-type BackendErrorBody = { success?: boolean; message?: string; errors?: unknown; stack?: unknown }
+type BackendErrorBody = { success?: boolean; message?: string; errors?: unknown; stack?: unknown; data?: unknown }
 
 const SAFE_FALLBACK: Record<ApiErrorKind, string> = {
   network: 'Unable to reach the server. Please check your connection and try again.',
@@ -98,7 +102,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
     const backendMessage = typeof body?.message === 'string' && body.message.trim() ? body.message.trim() : ''
     const userMessage = backendMessage || SAFE_FALLBACK[kind]
 
-    return new ApiRequestError({ message: backendMessage || error.message, userMessage, kind, status, fieldErrors })
+    return new ApiRequestError({ message: backendMessage || error.message, userMessage, kind, status, fieldErrors, data: body?.data })
   }
 
   if (error instanceof Error) {
@@ -116,4 +120,9 @@ export function getApiErrorMessage(error: unknown, fallback = SAFE_FALLBACK.unkn
 /** True if error is an unauthenticated (401) error. */
 export function isUnauthorizedError(error: unknown): boolean {
   return normalizeApiError(error).status === 401
+}
+
+/** Extract normalized backend `data` payload when present. */
+export function getApiErrorData(error: unknown): unknown {
+  return normalizeApiError(error).data
 }
