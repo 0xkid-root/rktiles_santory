@@ -1,9 +1,9 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, ShoppingCart, UserRound, BookOpen, ChevronDown, LogOut } from 'lucide-react'
+import { LayoutDashboard, ShoppingCart, UserRound, BookOpen, ChevronDown, LogOut, Package } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useDealerPortal } from '@/components/dealer-portal-context'
 import { useDealerAuth } from '@/hooks/useDealerAuth'
@@ -29,6 +29,7 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
     { href: '/dealer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/dealer/profile', label: 'Profile', icon: UserRound },
     { href: '/dealer/my-cart', label: 'My Cart', icon: ShoppingCart, count: totalQuantity },
+    { href: '/dealer/orders', label: 'My Orders', icon: Package },
     { href: '/products', label: 'Catalogue', icon: BookOpen },
   ]
 
@@ -60,7 +61,7 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
     }
   }
 
-  if (!hydrated) return <main className="dealer-portal dealer-portal-loading" aria-live="polite">Loading your dealer workspace…</main>
+  if (!hydrated) return <main className="dealer-portal dealer-portal-loading" aria-live="polite">Loading your dealer workspace�?�</main>
 
   return <main className="dealer-portal">
     <div className="dealer-portal-frame">
@@ -74,7 +75,7 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
             {profileMenuOpen && <div className="portal-profile-dropdown" role="menu" aria-label="Dealer account">
               <div className="portal-profile-dropdown-identity"><strong>{ownerName}</strong>{businessName && <span>{businessName}</span>}<span>{email}</span></div>
               <Link href="/dealer/dashboard" role="menuitem" onClick={() => setProfileMenuOpen(false)}><LayoutDashboard size={15}/> Dashboard</Link>
-              <button className="portal-logout-button" role="menuitem" onClick={handleLogout} disabled={isLoggingOut}><LogOut size={15}/> {isLoggingOut ? 'Logging out…' : 'Logout'}</button>
+              <button className="portal-logout-button" role="menuitem" onClick={handleLogout} disabled={isLoggingOut}><LogOut size={15}/> {isLoggingOut ? 'Logging out�?�' : 'Logout'}</button>
             </div>}
           </div>
         </header>
@@ -92,4 +93,3 @@ export function DealerPortalShell({ children }: { children: ReactNode }) {
     </div>
   </main>
 }
-

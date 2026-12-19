@@ -31,3 +31,55 @@
 .portal-quick-action-copy strong{font-size:var(--text-sm);font-weight:600}
 .portal-quick-action-copy small{color:#827e74;font-size:var(--text-2xs);line-height:1.5}
 .portal-quick-action-arrow{margin-left:auto;flex:0 0 auto;color:#898373}
+
+/* Place Final Order / confirmation modal (additive; reuses existing modal tokens) */
+.portal-confirm-modal{grid-template-columns:1fr;width:min(560px,100%);max-height:min(90vh,720px);overflow:auto}
+.portal-confirm-modal .modal-copy{padding:clamp(24px,4vw,40px)}
+.portal-confirm-stats{margin:0 0 20px}
+.portal-confirm-actions{margin-top:6px}
+.portal-confirm-actions .portal-submit-button{width:auto;min-width:160px}
+@media(max-width:600px){.portal-confirm-actions{align-items:stretch}.portal-confirm-actions .portal-submit-button,.portal-confirm-actions .portal-cancel-button{width:100%;justify-content:center}}
+
+/* My Orders (additive; uses existing portal design tokens) */
+.portal-orders-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.portal-orders-filters{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.portal-orders-filters .portal-field{min-width:180px}
+.portal-orders-filters select{width:100%;height:40px;padding:0 11px;border:1px solid #dedbd4;background:#fbfaf8;color:#272723;font-size:var(--text-sm);font-family:inherit}
+.portal-orders-table-wrap{overflow:auto;border:1px solid var(--line);background:#f8f7f4}
+.portal-orders-table{width:100%;border-collapse:collapse;min-width:760px}
+.portal-orders-table th,.portal-orders-table td{padding:13px 14px;text-align:left;border-bottom:1px solid #e7e4de;vertical-align:middle;font-size:var(--text-sm)}
+.portal-orders-table th{font-size:var(--text-2xs);letter-spacing:.12em;color:#77746d;font-weight:600;white-space:nowrap;background:#fbfaf8}
+.portal-orders-table tbody tr:hover{background:#f4f2ed}
+.portal-orders-table td strong{font-weight:600;color:#34332e}
+.portal-order-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#efede8;color:#716c5f;font-size:var(--text-2xs);letter-spacing:.04em;white-space:nowrap}
+.portal-order-status.is-confirmed{background:#e9ede3;color:#57654b}
+.portal-order-status.is-processing{background:#efe9dc;color:#7a6240}
+.portal-order-status.is-dispatched{background:#e8ecef;color:#5a6572}
+.portal-order-status.is-completed{background:#e8ece9;color:#4d6a58}
+.portal-order-status.is-cancelled{background:#f2e8e6;color:#8e4d3d}
+.portal-inline-link{display:inline-flex;align-items:center;gap:7px;color:#4c4a44;font-size:var(--text-xs);border-bottom:1px solid var(--line);padding-bottom:3px;background:transparent;border-top:0;border-left:0;border-right:0;cursor:pointer}
+.portal-inline-link:hover{color:#272723;border-color:#272723}
+.portal-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.portal-pagination-actions{display:flex;align-items:center;gap:8px}
+.portal-pagination .portal-cancel-button{min-height:36px}
+.portal-order-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:start}
+.portal-order-items{display:grid;gap:12px}
+.portal-order-item{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #e7e4de}
+.portal-order-item:first-child{border-top:0;padding-top:0}
+.portal-order-item-image{position:relative;width:88px;height:88px;background:#e8e4dc;overflow:hidden;border:1px solid #e7e4de}
+.portal-order-item-image img{object-fit:cover}
+.portal-order-item-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#8a867d}
+.portal-order-item-copy{min-width:0;display:grid;gap:5px}
+.portal-order-item-copy h3{margin:0;font:18px/1.2 var(--serif);font-weight:400}
+.portal-order-item-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:#77746d;font-size:var(--text-xs)}
+.portal-order-item-pricing{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:4px;font-size:var(--text-xs);color:#57554f}
+.portal-order-item-pricing strong{color:#34332e;font-weight:600}
+.portal-order-totals{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.portal-order-totals>div{display:flex;justify-content:space-between;gap:12px;font-size:var(--text-sm);color:#57554f}
+.portal-order-totals>div strong{color:#272723}
+.portal-danger-button{min-height:42px;padding:0 14px;border:1px solid #c9b0aa;background:transparent;color:#8e4d3d;font-size:var(--text-sm);cursor:pointer;font-family:inherit}
+.portal-danger-button:hover{background:#fdf5f3;border-color:#b98f86}
+.portal-danger-button:disabled,.portal-inline-link:disabled,.portal-cancel-button:disabled,.portal-submit-button:disabled{opacity:.6;cursor:not-allowed}
+.portal-order-cancel-note{margin:12px 0 0;color:#77746d;font-size:var(--text-xs);line-height:1.7}
+@media(max-width:1050px){.portal-order-detail-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.portal-orders-filters{align-items:stretch}.portal-orders-filters .portal-field{min-width:0;width:100%}.portal-order-item{grid-template-columns:72px minmax(0,1fr)}.portal-order-item-image{width:72px;height:72px}}

@@ -41,6 +41,21 @@ export type Order = {
 
 export type ApiOrderResponse = { success: boolean; message: string; data: Order }
 
+export type Pagination = { page: number; limit: number; total: number; totalPages: number }
+
+export type ApiOrdersResponse = { success: boolean; message: string; data: Order[]; pagination: Pagination }
+
+export type OrderListParams = {
+  page?: number
+  limit?: number
+  status?: OrderStatus
+  sort?: 'oldest' | 'amount_desc' | 'amount_asc'
+}
+
+export type OrdersListResult = { orders: Order[]; pagination: Pagination }
+
+export type CancelOrderPayload = { reason?: string }
+
 export type InsufficientStockItem = {
   productId?: string
   productName: string

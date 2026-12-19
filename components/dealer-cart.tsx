@@ -2,8 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
-import { ArrowRight, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react'
 import { useDealerPortal } from '@/components/dealer-portal-context'
 import { PRODUCT_IMAGE_FALLBACK } from '@/lib/product-mapping'
 import { placeOrder } from '@/services/api/orders.api'
@@ -42,11 +42,21 @@ export function DealerCart() {
   const totalUniqueProducts = uniqueProducts
   const busy = cartClearing || placingOrder
 
+  useEffect(() => {
+    if (!confirmingOrder) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !placingOrder) setConfirmingOrder(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [confirmingOrder, placingOrder])
+
   async function handlePlaceOrder() {
     if (placingOrder || cartClearing) return
     if (cartProducts.length === 0) {
       setOrderError('Your cart is empty. Add products before placing an order.')
       setInsufficientItems([])
+      setConfirmingOrder(false)
       return
     }
     setPlacingOrder(true)
@@ -82,13 +92,24 @@ export function DealerCart() {
       </div>
     </section>}
 
-    {confirmingOrder && <section className="portal-panel" role="dialog" aria-modal="true" aria-label="Confirm place final order">
-      <p>Place this order with the current cart items? Stock will be checked and deducted only after successful confirmation.</p>
-      <div className="portal-form-actions">
-        <button type="button" className="portal-submit-button" onClick={() => { void handlePlaceOrder() }} disabled={placingOrder || cartClearing}>{placingOrder ? 'Placing order...' : 'Confirm Order'}</button>
-        <button type="button" className="portal-cancel-button" onClick={() => { if (!placingOrder) setConfirmingOrder(false) }} disabled={placingOrder}>Cancel</button>
+    {confirmingOrder && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm place final order" onClick={(event) => { if (event.target === event.currentTarget && !placingOrder) setConfirmingOrder(false) }}>
+      <div className="product-modal portal-confirm-modal">
+        <button type="button" className="modal-close icon-button" aria-label="Close confirmation dialog" onClick={() => { if (!placingOrder) setConfirmingOrder(false) }} disabled={placingOrder}><X size={18}/></button>
+        <div className="modal-copy">
+          <p className="eyebrow">CONFIRM ORDER</p>
+          <h2>Place final order?</h2>
+          <p className="modal-description">You are about to place a final order for your current cart selection. Stock will be checked and deducted only after successful confirmation.</p>
+          <dl className="portal-summary-stats portal-confirm-stats">
+            <div><dt>Unique products</dt><dd>{totalUniqueProducts}</dd></div>
+            <div><dt>Total quantity</dt><dd>{totalQuantity}</dd></div>
+          </dl>
+          <div className="portal-form-actions portal-confirm-actions">
+            <button type="button" className="portal-submit-button" onClick={() => { void handlePlaceOrder() }} disabled={placingOrder || cartClearing || cartProducts.length === 0}>{placingOrder ? 'Placing order...' : 'Confirm Order'}</button>
+            <button type="button" className="portal-cancel-button" onClick={() => { if (!placingOrder) setConfirmingOrder(false) }} disabled={placingOrder}>Cancel</button>
+          </div>
+        </div>
       </div>
-    </section>}
+    </div>}
 
     {orderSuccess && <p className="portal-feedback" role="status">Order placed successfully! Order number: <strong>{orderSuccess.orderNumber}</strong></p>}
 
